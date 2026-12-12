@@ -1,0 +1,310 @@
+# The Caddyfile is an easy way to configure your Caddy web server.
+#
+# Unless the file starts with a global options block, the first
+# uncommented line is always the address of your site.
+#
+# To use your own domain name (with automatic HTTPS), first make
+# sure your domain's A/AAAA DNS records are properly pointed to
+# this machine's public IP, then replace ":80" below with your
+# domain name.
+
+:80 {
+	# Set this path to your site's directory.
+	root * /usr/share/caddy
+
+	# Enable the static file server.
+	file_server
+
+	# Another common task is to set up a reverse proxy:
+	# reverse_proxy localhost:8080
+
+	# Or serve a PHP site through php-fpm:
+	# php_fastcgi localhost:9000
+}
+
+# Refer to the Caddy docs for more information:
+# https://caddyserver.com/docs/caddyfile
+
+# up — image/file uploads for hardchats. caddy holds 443 now (sshd
+# moved to 22-only dec 9, 2026), so public urls carry no port.
+# ransom — audio ransom note say-driver (dec 12, 2026). one service,
+# prod + preview vhosts; passcode-gated in the app.
+ransom.casuconsulto.click, ransom.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8077
+}
+
+up.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8005
+}
+
+# dev preview environment (oz, dec 11 2026): /preview/<project>/
+# on the box until preview.casuconsulto.click dns exists.
+# docs: renoise-tracker/docs/preview-environment.md
+cloud.casuconsulto.click {
+	# preview-docs legacy (docs-site handbook preview)
+	@previewdocs path /preview/docs /preview/docs/*
+	handle @previewdocs {
+		reverse_proxy 127.0.0.1:8011
+	}
+	@preview path /preview/*
+	handle @preview {
+		reverse_proxy 127.0.0.1:8010
+	}
+	# hardchats archive (dec 11, 2026): sqlite scrollback/search over the
+	# bouncer ndjson logs. api.casuconsulto.click is the ec2 box, so the
+	# archive lives here. bearer-token auth in the service itself.
+	@archive path /archive /archive/*
+	handle @archive {
+		reverse_proxy 127.0.0.1:8014
+	}
+	handle {
+		respond "not found" 404
+	}
+}
+
+# dev preview environment canonical host (oz, dec 11 2026):
+# preview.casuconsulto.click/<project>/, legacy cloud path kept.
+preview.casuconsulto.click {
+	# preview-docs (docs-site handbook preview)
+	@docs path /docs /docs/*
+	handle @docs {
+		reverse_proxy 127.0.0.1:8011
+	}
+	@trackist path /trackist /trackist/*
+	handle @trackist {
+		reverse_proxy 127.0.0.1:8010
+	}
+	# la.playa preview: prefix redirects to the root-shaped vhost
+	@tunes path /tunes /tunes/*
+	handle @tunes {
+		redir https://tunes.preview.casuconsulto.click{uri} 302
+	}
+	# generic preview-host labels (oz, dec 11 2026): every project
+	# vhost ready up front; static from /srv/preview/<label>/dist/
+	@dashboard path /dashboard /dashboard/*
+	handle @dashboard {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@wordspace path /wordspace /wordspace/*
+	handle @wordspace {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@hub path /hub /hub/*
+	handle @hub {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@glitch path /glitch /glitch/*
+	handle @glitch {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@rng path /rng /rng/*
+	handle @rng {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@barback path /barback /barback/*
+	handle @barback {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@themes path /themes /themes/*
+	handle @themes {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@music path /music /music/*
+	handle @music {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@markus path /markus /markus/*
+	handle @markus {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@daily path /daily /daily/*
+	handle @daily {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@wiki path /wiki /wiki/*
+	handle @wiki {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@343 path /343 /343/*
+	handle @343 {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@suno path /suno /suno/*
+	handle @suno {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@kinesys path /kinesys /kinesys/*
+	handle @kinesys {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@plates path /plates /plates/*
+	handle @plates {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@lyrics path /lyrics /lyrics/*
+	handle @lyrics {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@journal path /journal /journal/*
+	handle @journal {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@recomp path /recomp /recomp/*
+	handle @recomp {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@essays path /essays /essays/*
+	handle @essays {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@ipa path /ipa /ipa/*
+	handle @ipa {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@orchestration path /orchestration /orchestration/*
+	handle @orchestration {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@cybergnosis path /cybergnosis /cybergnosis/*
+	handle @cybergnosis {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@retention_pond_page path /retention-pond-page /retention-pond-page/*
+	handle @retention_pond_page {
+		reverse_proxy 127.0.0.1:8013
+	}
+	@baph path /baph /baph/*
+	handle @baph {
+		reverse_proxy 127.0.0.1:8013
+	}
+	handle {
+		respond "not found" 404
+	}
+}
+
+# per-project preview vhost (oz, dec 11 2026): wildcard dns
+# *.preview.casuconsulto.click -> box; explicit site block per
+# project, root-shaped staging. docs:
+# renoise-tracker/docs/preview-environment.md
+trackist.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8010
+}
+
+# la.playa per-project preview vhost (oz, dec 11 2026): label matches
+# root subdomain (tunes), root-shaped staging on port 8012.
+# docs: renoise-tracker/docs/preview-environment.md
+tunes.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8012
+}
+
+# generic preview vhosts for every project (oz, dec 11 2026):
+# created up front so each project is ready to deploy a preview.
+# labels match root subdomains; hub = apex exception;
+# retention-pond-page/baph have no canonical subdomain yet.
+# all proxy to preview-host (8013) serving
+# /srv/preview/<label>/dist/, placeholder until first deploy.
+# docs: renoise-tracker/docs/preview-environment.md
+dashboard.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+wordspace.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+hub.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+glitch.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+rng.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+barback.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+themes.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+music.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+markus.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+daily.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+wiki.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+343.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+suno.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+kinesys.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+plates.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+lyrics.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+journal.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+recomp.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+essays.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+ipa.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+orchestration.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+cybergnosis.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+retention-pond-page.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+baph.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
+
+# docs preview vhost: existing preview-docs service (8011)
+docs.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8011
+}
+
+game.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}

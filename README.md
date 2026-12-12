@@ -56,3 +56,15 @@ trackist and docs already work that way.
   backup + `caddy validate` + graceful reload.
 - `tests/` — `python3 -m unittest discover -s tests -v`
   (host routing, placeholder, static serve, traversal, noindex).
+
+## rebuild (cloudzy replaced)
+
+preview is reproducible-by-design, not backed up.
+`Caddyfile.cloudzy` in this repo is the live caddy config
+snapshot (checked dec 12 2026: no secrets). sequence: dns
+(`*.preview`, `preview`, `cloud`) to the new box, caddy +
+this repo's deploy.sh, install Caddyfile.cloudzy to
+/etc/caddy/Caddyfile (validate, reload), recreate
+/srv/preview/<label>/dist/ dirs, redeploy previews through
+the deployment driver. full runbook: deploy-budget
+docs/backup.md.
