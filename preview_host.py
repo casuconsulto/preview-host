@@ -62,6 +62,7 @@ LABELS = {
     "ipa": "https://ipa.casuconsulto.click/",
     "orchestration": "https://orchestration.casuconsulto.click/",
     "cybergnosis": "https://cybergnosis.casuconsulto.click/",
+    "game": "https://game.casuconsulto.click/",
     # no canonical subdomain yet; vhost ready anyway.
     "retention-pond-page": "https://retention-pond-page.vercel.app/",
     "baph": "https://baph.vercel.app/",
