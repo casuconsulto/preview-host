@@ -18,7 +18,7 @@ of standing one up mid-incident while the vercel quota burns.
   retention-pond-page and baph have no canonical subdomain yet
   (vercel.app only); their vhosts exist anyway.
 - caddy holds one explicit site block per label, proxying to
-  this service on `127.0.0.1:8012` (trackist 8010, docs 8011,
+  this service on `127.0.0.1:8013` (trackist 8010, docs 8011,
   up 8005). the prefix host `preview.casuconsulto.click/<label>/`
   proxies here too, same tree.
 - this service routes by Host header and serves static files

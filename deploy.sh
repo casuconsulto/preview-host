@@ -25,6 +25,6 @@ sudo systemctl restart preview-host.service
 sleep 1
 systemctl is-active preview-host.service
 curl -s -o /dev/null -w 'local placeholder check: %{http_code}\n' \
-  -H 'Host: dashboard.preview.casuconsulto.click' http://127.0.0.1:8012/
+  -H 'Host: dashboard.preview.casuconsulto.click' http://127.0.0.1:8013/
 "
-echo "preview-host deployed on 127.0.0.1:8012"
+echo "preview-host deployed on 127.0.0.1:8013"

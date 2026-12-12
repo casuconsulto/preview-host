@@ -31,7 +31,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
 
 PREVIEW_ROOT = os.environ.get("PREVIEW_ROOT", "/srv/preview")
-PORT = int(os.environ.get("PREVIEW_HOST_PORT", "8012"))
+PORT = int(os.environ.get("PREVIEW_HOST_PORT", "8013"))
 PREVIEW_SUFFIX = ".preview.casuconsulto.click"
 PREFIX_HOST = "preview.casuconsulto.click"
 

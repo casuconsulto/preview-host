@@ -7,7 +7,7 @@ Type=simple
 User=tacitus
 WorkingDirectory=/srv/preview-host
 Environment=PREVIEW_ROOT=/srv/preview
-Environment=PREVIEW_HOST_PORT=8012
+Environment=PREVIEW_HOST_PORT=8013
 ExecStart=/usr/bin/python3 /srv/preview-host/preview_host.py
 Restart=on-failure
 RestartSec=2
