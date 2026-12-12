@@ -1,16 +1,16 @@
 [Unit]
-description=generic per-project preview vhost server (cloudzy preview environment)
-after=network.target
+Description=generic per-project preview vhost server (cloudzy preview environment)
+After=network.target
 
 [Service]
-type=simple
-user=tacitus
-workingdirectory=/srv/preview-host
-environment=PREVIEW_ROOT=/srv/preview
-environment=PREVIEW_HOST_PORT=8012
-execstart=/usr/bin/python3 /srv/preview-host/preview_host.py
-restart=on-failure
-restartsec=2
+Type=simple
+User=tacitus
+WorkingDirectory=/srv/preview-host
+Environment=PREVIEW_ROOT=/srv/preview
+Environment=PREVIEW_HOST_PORT=8012
+ExecStart=/usr/bin/python3 /srv/preview-host/preview_host.py
+Restart=on-failure
+RestartSec=2
 
 [Install]
-wantedby=multi-user.target
+WantedBy=multi-user.target

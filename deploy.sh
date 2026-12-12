@@ -9,11 +9,9 @@ SSH=(ssh -i /home/hatch/.ssh/id_ed25519 -o IdentitiesOnly=yes
      -o StrictHostKeyChecking=accept-new -o ProxyCommand=none -p 22)
 cd "$(dirname "$0")"
 
-LABELS="dashboard wordspace hub glitch rng barback themes music
-markus daily wiki 343 suno kinesys plates lyrics journal recomp
-essays ipa orchestration cybergnosis retention-pond-page baph"
+LABELS="dashboard wordspace hub glitch rng barback themes music markus daily wiki 343 suno kinesys plates lyrics journal recomp essays ipa orchestration cybergnosis retention-pond-page baph"
 
-"${SSH[@]}" "$BOX" 'mkdir -p /srv/preview-host'
+"${SSH[@]}" "$BOX" 'sudo mkdir -p /srv/preview-host && sudo chown tacitus:tacitus /srv/preview-host'
 rsync -az -e "${SSH[*]}" preview_host.py "$BOX:/srv/preview-host/"
 rsync -az -e "${SSH[*]}" preview-host.service "$BOX:/tmp/preview-host.service"
 
