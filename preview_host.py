@@ -40,6 +40,8 @@ PREFIX_HOST = "preview.casuconsulto.click"
 # root subdomain (oz, dec 11 2026): canonical and preview hosts
 # differ by exactly one label. hub is the apex exception.
 LABELS = {
+    "hardchats": "https://hardchats.casuconsulto.click/",
+    "roland-rack": "https://roland-rack.casuconsulto.click/",
     "dashboard": "https://dashboard.casuconsulto.click/",
     "wordspace": "https://wordspace.casuconsulto.click/",
     "hub": "https://casuconsulto.click/",
