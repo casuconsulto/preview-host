@@ -73,15 +73,15 @@ LABELS = {
 }
 
 EXTRA_TYPES = {
-    ".js": "text/javascript",
-    ".mjs": "text/javascript",
-    ".css": "text/css",
-    ".json": "application/json",
-    ".svg": "image/svg+xml",
+    ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml; charset=utf-8",
     ".woff2": "font/woff2",
     ".webmanifest": "application/manifest+json",
-    ".md": "text/markdown",
-    ".txt": "text/plain",
+    ".md": "text/markdown; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
 }
 
 
@@ -90,6 +90,8 @@ def content_type(path):
     if ext in EXTRA_TYPES:
         return EXTRA_TYPES[ext]
     guessed, _ = mimetypes.guess_type(path)
+    if guessed and guessed.startswith("text/"):
+        return guessed + "; charset=utf-8"
     return guessed or "application/octet-stream"
 
 

@@ -65,7 +65,7 @@ class PreviewHostTest(unittest.TestCase):
             "rng.preview.casuconsulto.click", "/assets/app.js"
         )
         self.assertEqual(status, 200)
-        self.assertEqual(headers["content-type"], "text/javascript")
+        self.assertEqual(headers["content-type"], "text/javascript; charset=utf-8")
 
     def test_spa_fallback_extensionless(self):
         status, _, body = self.get("rng.preview.casuconsulto.click", "/some/route")
