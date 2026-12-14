@@ -80,7 +80,9 @@ EXTRA_TYPES = {
     ".svg": "image/svg+xml; charset=utf-8",
     ".woff2": "font/woff2",
     ".webmanifest": "application/manifest+json",
-    ".md": "text/plain; charset=utf-8"  # text/markdown breaks some agent fetchers (gemini url_context, drill 2026-12-14); github raw serves .md as text/plain too,
+    # text/markdown breaks some agent fetchers (gemini url_context, drill
+    # 2026-12-14); github raw serves .md as text/plain too
+    ".md": "text/plain; charset=utf-8",
     ".txt": "text/plain; charset=utf-8",
 }
 
