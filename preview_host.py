@@ -34,6 +34,7 @@ PREVIEW_ROOT = os.environ.get("PREVIEW_ROOT", "/srv/preview")
 PORT = int(os.environ.get("PREVIEW_HOST_PORT", "8013"))
 PREVIEW_SUFFIX = ".preview.casuconsulto.click"
 PREFIX_HOST = "preview.casuconsulto.click"
+TOKEN_FILE = os.environ.get("PREVIEW_HOST_TOKEN_FILE", "/srv/preview-host/.deploy-token")
 
 # label -> canonical url, or None when the project has no
 # casuconsulto.click subdomain yet. the label is the project's
@@ -65,6 +66,7 @@ LABELS = {
     "orchestration": "https://orchestration.casuconsulto.click/",
     "cybergnosis": "https://cybergnosis.casuconsulto.click/",
     "game": "https://game.casuconsulto.click/",
+    "agent": "https://agent.casuconsulto.click/",
     # no canonical subdomain yet; vhost ready anyway.
     "retention-pond-page": "https://retention-pond-page.vercel.app/",
     "baph": "https://baph.vercel.app/",
@@ -187,6 +189,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_request(self, head=False):
         url_path = urlsplit(self.path).path
+        host = (self.headers.get("Host", "") or "").split(":")[0].strip().lower()
+        if host == PREFIX_HOST and url_path == "/.deploy-token":
+            # driver service-channel token for preview-host itself
+            if os.path.isfile(TOKEN_FILE):
+                with open(TOKEN_FILE, "rb") as fh:
+                    self.send_body(200, fh.read(), "text/plain", head)
+            else:
+                self.send_body(404, b"not found\n", "text/plain", head)
+            return
         label, inner = resolve_label(self.headers.get("Host", ""), url_path)
         if label is None:
             self.send_body(404, b"not found\n", "text/plain", head)
