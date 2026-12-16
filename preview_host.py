@@ -69,6 +69,8 @@ LABELS = {
     "agent": "https://agent.casuconsulto.click/",
     "tacitus": "https://tacitus.casuconsulto.click/",
     "ai-or-nah": "https://ai-or-nah.casuconsulto.click/",
+    # canonical reserved, preview-only until oz flips prod (2026-12-16).
+    "euthymia": "https://euthymia.casuconsulto.click/",
     # no canonical subdomain yet; vhost ready anyway.
     "retention-pond-page": "https://retention-pond-page.vercel.app/",
     "baph": "https://baph.vercel.app/",
