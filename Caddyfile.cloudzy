@@ -308,3 +308,7 @@ docs.preview.casuconsulto.click {
 game.preview.casuconsulto.click {
 	reverse_proxy 127.0.0.1:8013
 }
+
+poop-structures.preview.casuconsulto.click {
+	reverse_proxy 127.0.0.1:8013
+}
