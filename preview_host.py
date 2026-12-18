@@ -73,6 +73,8 @@ LABELS = {
     "euthymia": "https://euthymia.casuconsulto.click/",
     # canonical reserved, preview-only until oz flips prod (2026-12-17).
     "poop-structures": "https://poop-structures.casuconsulto.click/",
+    # canonical reserved, preview-only until oz flips prod (2026-12-18).
+    "sigsegv": "https://sigsegv.casuconsulto.click/",
     # no canonical subdomain yet; vhost ready anyway.
     "retention-pond-page": "https://retention-pond-page.vercel.app/",
     "baph": "https://baph.vercel.app/",
