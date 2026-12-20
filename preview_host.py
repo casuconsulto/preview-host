@@ -54,6 +54,9 @@ LABELS = {
     "markus": "https://markus.casuconsulto.click/",
     "daily": "https://daily.casuconsulto.click/",
     "wiki": "https://wiki.casuconsulto.click/",
+    # living-wiki-explorer own label (dec 20 2026): wiki label is the
+    # docs-site wiki face service; explorer canonical identity stays wiki.
+    "explorer": "https://wiki.casuconsulto.click/",
     "343": "https://343.casuconsulto.click/",
     "suno": "https://suno.casuconsulto.click/",
     "kinesys": "https://kinesys.casuconsulto.click/",
