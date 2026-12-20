@@ -80,13 +80,10 @@ punishment. it just means the closet got too small.
 - `deploy.sh` — rsync code + unit to the box, create label
   dirs, restart, local curl check. caddy is deliberately not
   touched by the deploy script; blocks are added by hand with
-  backup + `caddy validate` + graceful reload. note: this
-  service itself has no deploy-budget registry entry yet — it
-  is the preview infrastructure, so a service-channel registry
-  entry is the bootstrap still owed. until that exists,
-  `deploy.sh` stands as the spec a future manifest would
-  encode, not as the sanctioned pathway. the cobbler's own
-  shoes, etc.
+  backup + `caddy validate` + graceful reload. note: the
+  deploy-budget registry entry `preview-host` (service channel,
+  encoded dec 14 2026) is the sanctioned deploy route now;
+  `deploy.sh` is the historical bootstrap spec it encoded.
 - `tests/` — `python3 -m unittest discover -s tests -v`
   (host routing, placeholder, static serve, traversal, noindex).
 
@@ -98,7 +95,7 @@ an equation with delusions of infrastructure.
 `Caddyfile.cloudzy` in this repo is the live caddy config
 snapshot (checked dec 12 2026: no secrets). sequence: dns
 (`*.preview`, `preview`, `cloud`) to the new box, caddy +
-this repo's deploy.sh, install Caddyfile.cloudzy to
+this repo (driver service channel), install Caddyfile.cloudzy to
 /etc/caddy/Caddyfile (validate, reload), recreate
 /srv/preview/<label>/dist/ dirs, redeploy previews through
 the deployment driver. full runbook: deploy-budget
