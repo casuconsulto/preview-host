@@ -1,5 +1,7 @@
 # preview-host — index
 
+what it is: serves every *.preview twin: one generic preview vhost for the whole estate.
+
 agents: read this first. generated 2026-12-20 from deploy-budget registry + directory listing (casu doctor debt batch); edit freely, facts over prose.
 
 readme heading: preview-host
