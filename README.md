@@ -100,3 +100,17 @@ this repo (driver service channel), install Caddyfile.cloudzy to
 /srv/preview/<label>/dist/ dirs, redeploy previews through
 the deployment driver. full runbook: deploy-budget
 docs/backup.md.
+
+## ec2 counterpart (wave1, dec 21 2026)
+
+cloudzy may disappear ~2027-01-02 (inferred); the static/preview
+counterpart now also runs on ec2, no dns flip. `counterpart-sync.sh`
+streams the cloudzy trees to ec2 same-paths (baks excluded),
+hardlink-dedupes vendored fonts (770MB saved — the raw 1.2GB tree
+does not fit ec2 guardrails, deduped 471MB does), and
+`counterpart.py caddy` generates the http-only ec2 caddy section
+(acme cannot pass until dns flips; dropping `http://` at flip
+starts issuance). verified 35/35 preview labels 200, deploy tokens
+matching cloudzy. full record: casu kb
+cloudzy-wave1-counterpart-2026-12-21. rerun the sync before any
+dns flip.
