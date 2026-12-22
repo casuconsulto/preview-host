@@ -1,116 +1,78 @@
 # preview-host
 
-the generic per-project preview vhost server for
-casuconsulto.click. oz, dec 11 2026: every project gets its
-preview vhost created up front, ready to be deployed to, instead
-of standing one up mid-incident while the vercel quota burns.
-an empty room with the lights already wired, waiting for
-whatever furniture the project eventually drags in. this is
-the landlord. it does not decorate.
+the preview server for oz's websites: every project gets a preview
+address — `<project>.preview.casuconsulto.click` — created up front,
+ready to deploy to, instead of standing one up mid-incident. a
+preview is the staging twin of a project's production ("canonical")
+site: same content shape, different hostname, never indexed.
 
-## shape
+## how it works
 
-- wildcard dns `*.preview.casuconsulto.click` -> cloudzy box
-  (porkbun, dec 11 2026). no dns step per project, ever. the
-  wildcard is the whole trick: invent a label, the name
-  already resolves, dns has been pre-forgiven.
-- naming rule: the preview label is the project's root
-  subdomain — canonical and preview hosts differ by exactly one
-  label (`tunes.preview.casuconsulto.click` for la.playa, owned
-  by the player chat; `trackist.preview...` and
-  `docs.preview...` have their own services). the hub is the
-  apex exception: `hub.preview.casuconsulto.click`.
-  retention-pond-page and baph have no canonical subdomain yet
-  (vercel.app only); their vhosts exist anyway. a preview of a
-  place that does not officially exist yet. very on brand for
-  this entire operation.
-- caddy holds one explicit site block per label, proxying to
-  this service on `127.0.0.1:8013` (trackist 8010, docs 8011,
-  up 8005). the prefix host `preview.casuconsulto.click/<label>/`
-  proxies here too, same tree. two doors, one closet.
-- this service routes by Host header and serves static files
-  from `/srv/preview/<label>/dist/`. nothing deployed yet means
-  a placeholder page that says so and names the rsync target —
-  the room honestly announcing it is empty, and telling you
-  where the furniture goes. every response carries
-  `x-robots-tag: noindex, nofollow`; html is
-  `no-cache, must-revalidate`. previews are for us, not for
-  search engines, and never for a stale cache's opinion.
+- wildcard DNS `*.preview.casuconsulto.click` points at one server, so
+  a new project's preview name already resolves — no DNS step per
+  project, ever.
+- the preview label is the project's production subdomain: canonical
+  and preview hosts differ by exactly one label
+  (`barback.preview.casuconsulto.click` previews
+  `barback.casuconsulto.click`). the projects hub is the apex
+  exception: `hub.preview.casuconsulto.click`.
+- Caddy (the web server in front) holds one explicit site block per
+  label and proxies to this service on `127.0.0.1:8013`. the prefix
+  host `preview.casuconsulto.click/<label>/` serves the same tree.
+- this service routes by Host header and serves static files from
+  `/srv/preview/<label>/dist/`. a label with nothing deployed yet gets
+  a placeholder page that says so and names the deploy target. every
+  response carries `x-robots-tag: noindex, nofollow`, and html is
+  served `no-cache, must-revalidate`.
+- a project that outgrows static files (api handlers, server-side
+  rendering) graduates to its own service and port, and its Caddy
+  block is repointed; a few labels already work that way and are not
+  served here.
+
+labels and their canonical urls live in `LABELS` in
+`preview_host.py`; adding a project is one entry there, one Caddy
+block, and one directory.
+
+## structure
+
+- `preview_host.py` — the server. Python stdlib only, loopback only.
+- `preview-host.service` — systemd unit (runs as a dedicated user,
+  restart on failure)
+- `Caddyfile.cloudzy` — snapshot of the live Caddy config for the
+  server that hosts previews (checked for secrets before commit)
+- `counterpart.py`, `counterpart-sync.sh` — mirror the preview trees
+  to a second server so previews survive losing the first; see
+  [docs/history.md](docs/history.md)
+- `deploy.sh` — the original bootstrap deploy script, kept as the
+  spec the current deploy route was encoded from
+- `tests/` — host routing, placeholder, static serve, traversal,
+  noindex, and counterpart tests
+
+## run it
+
+Python 3, no dependencies:
+
+```sh
+PREVIEW_ROOT=/tmp/preview python3 preview_host.py   # 127.0.0.1:8013
+curl -H 'Host: barback.preview.casuconsulto.click' http://127.0.0.1:8013/
+# placeholder page until /tmp/preview/barback/dist/ has files in it
+python3 -m unittest discover -s tests -v            # tests
+```
+
+environment: `PREVIEW_ROOT` (default `/srv/preview`),
+`PREVIEW_HOST_PORT` (default 8013), `PREVIEW_HOST_TOKEN_FILE`
+(deploy-token file served at `/.deploy-token`).
 
 ## deploying a project preview
 
-through the deployment driver, preview channel, like
-everything else now:
+project previews are deployed through oz's internal deployment
+driver (preview channel): it copies the project's build output to
+`/srv/preview/<label>/dist/` on the preview server — no restart, no
+Caddy edit, the directory is read per request. a deploy counts as
+successful only when the driver's token is observed live at
+`https://<label>.preview.casuconsulto.click/.deploy-token`.
 
-    ~/workspace/deploy-budget/driver/deploy.py <slug> --channel preview \
-      --what "..." --why-prod "..." --verified "..."
-
-preview-first at `<label>.preview.casuconsulto.click`, and a
-deploy only counts as successful when the driver-minted token
-is observed live at `/.deploy-token` — a green command with no
-token on the surface is a rumor, not a deployment.
-
-underneath, for a static project, what the driver's preview
-channel is ultimately doing is the old one-command rsync
-(convention was `tools/deploy-preview.sh` in the project
-repo). kept here as the spec, not as instructions to run by
-hand:
-
-    rsync -az --delete dist/ \
-      tacitus@cloud.casuconsulto.click:/srv/preview/<label>/dist/
-
-no restart, no caddy edit — the directory is read per request.
-verify at `https://<label>.preview.casuconsulto.click/`.
-
-a project that outgrows static (api handlers, og injection)
-graduates to its own shim/unit/port and its caddy block gets
-repointed, per `preview-environment.md` in the trackist repo —
-trackist and docs already work that way. graduation is not a
-punishment. it just means the closet got too small.
-
-## this repo
-
-- `preview_host.py` — the server. stdlib only, the box has no
-  node. labels and canonical urls live in `LABELS`; adding a
-  project is one entry here, one caddy block, one mkdir.
-  three small chores, no ceremony, which is exactly how a
-  landlord should operate.
-- `preview-host.service` — systemd unit, runs as tacitus,
-  loopback only, restart on failure.
-- `deploy.sh` — rsync code + unit to the box, create label
-  dirs, restart, local curl check. caddy is deliberately not
-  touched by the deploy script; blocks are added by hand with
-  backup + `caddy validate` + graceful reload. note: the
-  deploy-budget registry entry `preview-host` (service channel,
-  encoded dec 14 2026) is the sanctioned deploy route now;
-  `deploy.sh` is the historical bootstrap spec it encoded.
-- `tests/` — `python3 -m unittest discover -s tests -v`
-  (host routing, placeholder, static serve, traversal, noindex).
-
-## rebuild (cloudzy replaced)
-
-preview is reproducible-by-design, not backed up. if the box
-dies, we do not mourn the previews; we re-derive them, like
-an equation with delusions of infrastructure.
-`Caddyfile.cloudzy` in this repo is the live caddy config
-snapshot (checked dec 12 2026: no secrets). sequence: dns
-(`*.preview`, `preview`, `cloud`) to the new box, caddy +
-this repo (driver service channel), install Caddyfile.cloudzy to
-/etc/caddy/Caddyfile (validate, reload), recreate
-/srv/preview/<label>/dist/ dirs, redeploy previews through
-the deployment driver. full runbook: deploy-budget
-docs/backup.md.
-
-## ec2 counterpart (wave1, dec 21 2026)
-
-cloudzy may disappear ~2027-01-02 (inferred); the static/preview
-counterpart now also runs on ec2, no dns flip. `counterpart-sync.sh`
-streams the cloudzy trees to ec2 same-paths (baks excluded),
-hardlink-dedupes vendored fonts (770MB saved — the raw 1.2GB tree
-does not fit ec2 guardrails, deduped 471MB does), and
-`counterpart.py caddy` generates the http-only ec2 caddy section
-(acme cannot pass until dns flips; dropping `http://` at flip
-starts issuance). verified 35/35 preview labels 200, deploy tokens
-matching cloudzy. full record: casu kb
-cloudzy-wave1-counterpart-2026-12-21. rerun the sync before any
-dns flip.
+this service itself is deployed the same way, through the driver's
+service channel. previews are reproducible by design rather than
+backed up: if the server dies, they are re-derived — the rebuild
+sequence is in [docs/history.md](docs/history.md).
