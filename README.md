@@ -76,3 +76,9 @@ this service itself is deployed the same way, through the driver's
 service channel. previews are reproducible by design rather than
 backed up: if the server dies, they are re-derived — the rebuild
 sequence is in [docs/history.md](docs/history.md).
+
+## glossary
+
+| term | meaning |
+|---|---|
+| oz | the maintainer |
