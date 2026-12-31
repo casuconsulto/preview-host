@@ -83,6 +83,10 @@ LABELS = {
     # no canonical subdomain yet; vhost ready anyway.
     "retention-pond-page": "https://retention-pond-page.vercel.app/",
     "baph": "https://baph.vercel.app/",
+    # wave1 cloudzy->ec2 2026-12-31: labels existed in cloudzy caddy
+    # but never landed in LABELS/router config.
+    "redline": "https://redline.casuconsulto.click/",
+    "gmp-spike": "https://gmp-spike.casuconsulto.click/",
 }
 
 EXTRA_TYPES = {
